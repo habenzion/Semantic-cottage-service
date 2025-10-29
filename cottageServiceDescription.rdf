@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:sswap="http://sswapmeet.sswap.info/2008/09/sswap#">
+
+  <sswap:Service rdf:about="http://localhost:8000/sswap_cottage">
+    <dc:title>Cottage Booking Semantic Web Service</dc:title>
+    <dc:description>
+      This service allows searching for available cottages based on RDF input describing booking preferences.
+    </dc:description>
+  </sswap:Service>
+
+</rdf:RDF>

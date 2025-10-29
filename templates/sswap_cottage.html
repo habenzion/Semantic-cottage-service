@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cottage Search Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f4; }
+        h1 { color: #333; }
+        .cottage-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>Cottage Search Results</h1>
+
+    {% if results %}
+        <p>Showing cottages matching: <strong>{{ query }}</strong></p>
+        {% for cottage in results %}
+            <div class="cottage-card">
+                <h3>{{ cottage.name }}</h3>
+                <p><strong>Location:</strong> {{ cottage.location }}</p>
+                <p><strong>Price:</strong> {{ cottage.price }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No cottages found for "{{ query }}".</p>
+    {% endif %}
+</body>
+</html>

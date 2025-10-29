@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mediator Service</title>
+</head>
+<body>
+<h2>🏡 Mediator Service for Cottage Booking</h2>
+
+<form action="/search" method="post">
+    <label>Service URL:</label><br>
+    <input type="text" name="service_url" value="http://127.0.0.1:8000/sswap_cottage" size="50"><br><br>
+
+    <label>Location:</label><br>
+    <input type="text" name="location"><br><br>
+
+    <label>Required Places:</label><br>
+    <input type="number" name="required_places" value="1"><br><br>
+
+    <label>Start Date:</label><br>
+    <input type="date" name="start_date"><br><br>
+
+    <label>End Date:</label><br>
+    <input type="date" name="end_date"><br><br>
+
+    <button type="submit">Search</button>
+</form>
+
+<hr>
+
+{% if error %}
+    <p style="color:red;">⚠️ {{ error }}</p>
+{% endif %}
+
+{% if success %}
+    <p style="color:green;">✅ {{ success }}</p>
+{% endif %}
+
+{% if results %}
+    <h3>Results:</h3>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>Booking #</th>
+                <th>Cottage Address</th>
+                <th>Image</th>
+                <th>Capacity</th>
+                <th>Bedrooms</th>
+                <th>Lake Distance</th>
+                <th>Nearest City</th>
+                <th>City Distance</th>
+                <th>Booking Start</th>
+                <th>Booking End</th>
+                <th>Booker</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in results %}
+            <tr>
+                <td>{{ r.booking_number }}</td>
+                <td>{{ r.cottage_address }}</td>
+                <td><img src="{{ r.cottage_image }}" width="100"></td>
+                <td>{{ r.capacity }}</td>
+                <td>{{ r.bedrooms }}</td>
+                <td>{{ r.lake_distance }}</td>
+                <td>{{ r.nearest_city }}</td>
+                <td>{{ r.city_distance }}</td>
+                <td>{{ r.booking_start_date }}</td>
+                <td>{{ r.booking_end_date }}</td>
+                <td>{{ r.booker_name }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+</body>
+</html>

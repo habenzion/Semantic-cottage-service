@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cottage Booking Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background-color: #f0f8ff;
+        }
+        
+        .search-button {
+            background-color: #2196F3;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .search-button:hover {
+            background-color: #1976D2;
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .cottage-card {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .cottage-card h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        
+        .cottage-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 600px) {
+            .cottage-info {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+        }
+        
+        .info-item span {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cottage Booking Search</h1>
+        
+        <form id="bookingForm">
+            <div class="form-group">
+                <label for="booker_name">Booker Name:</label>
+                <input type="text" id="booker_name" name="booker_name" value="Kevin" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="required_places">Required Number of Places (People):</label>
+                <input type="number" id="required_places" name="required_places" value="5" min="1" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="required_bedrooms">Required Number of Bedrooms:</label>
+                <input type="number" id="required_bedrooms" name="required_bedrooms" value="1" min="1" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="max_lake_distance">Max Distance from Lake (m):</label>
+                <input type="number" id="max_lake_distance" name="max_lake_distance" value="500" min="0" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="nearest_city">Nearest City:</label>
+                <input type="text" id="nearest_city" name="nearest_city" placeholder="Enter city name">
+            </div>
+            
+            <div class="form-group">
+                <label for="max_city_distance">Max Distance to City (m):</label>
+                <input type="number" id="max_city_distance" name="max_city_distance" value="5000" min="0" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="required_days">Required Number of Days:</label>
+                <input type="number" id="required_days" name="required_days" value="3" min="1" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="start_date">Starting Day (dd.mm.yyyy):</label>
+                <input type="text" id="start_date" name="start_date" value="03.07.2025" placeholder="dd.mm.yyyy" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="max_shift_days">Max Possible Shift (+/- n days):</label>
+                <input type="number" id="max_shift_days" name="max_shift_days" value="3" min="0" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="max_price_per_night">Max Price per Night (€):</label>
+                <input type="number" id="max_price_per_night" name="max_price_per_night" value="200" min="0" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="cottage_type">Preferred Cottage Type:</label>
+                <select id="cottage_type" name="cottage_type" required>
+                    <option value="">Any Type</option>
+                    <option value="traditional">Traditional</option>
+                    <option value="modern">Modern</option>
+                    <option value="rustic">Rustic</option>
+                    <option value="luxury">Luxury</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="has_parking">Requires Parking:</label>
+                <select id="has_parking" name="has_parking" required>
+                    <option value="any">Any</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="search-button">Search</button>
+        </form>
+        
+        <div id="loading" class="loading">
+            <p>Searching for cottages...</p>
+        </div>
+        
+        <div id="error" class="error">
+            <strong>Error:</strong> <span id="errorMessage"></span>
+        </div>
+        
+        <div id="results" class="results">
+            <h2>Available Cottages</h2>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Hide previous results and errors
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            
+            // Get form data
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('http://localhost:8000/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('loading').style.display = 'none';
+                
+                if (result.success) {
+                    displayResults(result.suggestions, result.total_found);
+                } else {
+                    showError(result.error || 'An error occurred while searching');
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                showError('Network error: ' + error.message);
+            }
+        });
+        
+        function displayResults(suggestions, totalFound) {
+            const resultsDiv = document.getElementById('results');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            if (suggestions.length === 0) {
+                resultsContent.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <h3>No cottages found</h3>
+                        <p>Try adjusting your search criteria to find more options.</p>
+                    </div>
+                `;
+            } else {
+                let html = `
+                    <p style="margin-bottom: 20px;">Found <strong>${totalFound}</strong> booking suggestions:</p>
+                `;
+                
+                suggestions.forEach(suggestion => {
+                    html += `
+                        <div class="cottage-card">
+                            <h3>${suggestion.cottage_address}</h3>
+                            ${suggestion.cottage_image ? `<div style="margin-bottom: 15px;"><img src="${suggestion.cottage_image}" alt="Cottage Image" style="width: 100%; max-width: 300px; height: 200px; object-fit: cover; border-radius: 6px;"></div>` : ''}
+                            <div class="cottage-info">
+                                <div class="info-item">
+                                    <span>👥</span>
+                                    <span><strong>5. Capacity:</strong> ${suggestion.capacity} people</span>
+                                </div>
+                                <div class="info-item">
+                                    <span>🛏️</span>
+                                    <span><strong>6. Bedrooms:</strong> ${suggestion.bedrooms}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span>🏞️</span>
+                                    <span><strong>7. Distance to Lake:</strong> ${suggestion.lake_distance}m</span>
+                                </div>
+                                <div class="info-item">
+                                    <span>🏙️</span>
+                                    <span><strong>9. City Distance:</strong> ${suggestion.city_distance}m</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                                <p><strong>1. Booker Name:</strong> ${suggestion.booker_name}</p>
+                                <p><strong>2. Booking Number:</strong> #${suggestion.booking_number}</p>
+                                <p><strong>3. Cottage Address:</strong> ${suggestion.cottage_address}</p>
+                                <p><strong>4. Cottage Image:</strong> ${suggestion.cottage_image ? `<a href="${suggestion.cottage_image}" target="_blank">${suggestion.cottage_image}</a>` : 'N/A'}</p>
+                                <p><strong>8. Nearest City:</strong> ${suggestion.nearest_city}</p>
+                                <p><strong>10. Booking Start Date:</strong> ${suggestion.booking_start_date}</p>
+                                <p><strong>11. Booking End Date:</strong> ${suggestion.booking_end_date}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                resultsContent.innerHTML = html;
+            }
+            
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
